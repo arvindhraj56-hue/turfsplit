@@ -14,11 +14,21 @@ class Base(DeclarativeBase):
     pass
 
 
+def _normalize_database_url(url: str) -> str:
+    """Support postgres:// and postgresql:// URLs from Render/Railway/Neon with psycopg v3."""
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql+psycopg://", 1)
+    if url.startswith("postgresql://") and "+psycopg" not in url and "+asyncpg" not in url:
+        return url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return url
+
+
 def make_engine(database_url: str) -> Engine:
-    is_sqlite = database_url.startswith("sqlite")
+    normalized = _normalize_database_url(database_url)
+    is_sqlite = normalized.startswith("sqlite")
     connect_args = {"check_same_thread": False, "timeout": 15} if is_sqlite else {}
     engine = create_engine(
-        database_url,
+        normalized,
         connect_args=connect_args,
         pool_pre_ping=not is_sqlite,
         future=True,

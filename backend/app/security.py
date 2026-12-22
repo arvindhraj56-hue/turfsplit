@@ -113,12 +113,14 @@ def create_session(db: Session, user: StaffUser, response: Response) -> StaffSes
     db.add(session)
     db.commit()
     db.refresh(session)
+    samesite = settings.cookie_samesite if settings.cookie_samesite in {"lax", "strict", "none"} else "lax"
+    secure = settings.cookie_secure or samesite == "none"
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=token,
         httponly=True,
-        secure=settings.cookie_secure,
-        samesite="lax",
+        secure=secure,
+        samesite=samesite,
         max_age=settings.session_ttl_hours * 3600,
         path="/",
     )
@@ -133,7 +135,9 @@ def clear_session(db: Session, request: Request, response: Response) -> None:
         if existing:
             db.delete(existing)
             db.commit()
-    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
+    samesite = settings.cookie_samesite if settings.cookie_samesite in {"lax", "strict", "none"} else "lax"
+    secure = settings.cookie_secure or samesite == "none"
+    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", samesite=samesite, secure=secure)
 
 
 def get_current_staff(request: Request, db: Session = Depends(get_db)) -> StaffUser:

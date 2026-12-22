@@ -22,6 +22,7 @@ class Settings:
     secret_key: str = os.getenv("SECRET_KEY", "dev-insecure-change-me")
     session_ttl_hours: int = int(os.getenv("SESSION_TTL_HOURS", "12"))
     cookie_secure: bool = _as_bool(os.getenv("COOKIE_SECURE"), default=False)
+    cookie_samesite: str = os.getenv("COOKIE_SAMESITE", "lax").strip().lower()
     allowed_origins: tuple[str, ...] = tuple(
         origin.strip().rstrip("/")
         for origin in os.getenv(

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ApiError, apiFetch, formatMoney } from '../api';
+import { ApiError, apiFetch, apiUrl, formatMoney } from '../api';
 import type { SummaryPayload } from '../types';
 
 interface SummaryPageProps {
@@ -56,7 +56,7 @@ export function SummaryPage({ selectedDate, onDateChange, liveTick }: SummaryPag
         </div>
         <div className="row">
           <input type="date" value={selectedDate} onChange={(e) => onDateChange(e.target.value)} aria-label="Summary date" />
-          <a className="btn btn-cobalt" href={`/api/staff/summary.csv?date=${encodeURIComponent(selectedDate)}`}>
+          <a className="btn btn-cobalt" href={apiUrl(`/api/staff/summary.csv?date=${encodeURIComponent(selectedDate)}`)}>
             Export CSV
           </a>
         </div>

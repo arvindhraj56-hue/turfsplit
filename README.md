@@ -104,6 +104,17 @@ npm.cmd run build
 
 ---
 
+## Production Split Deploy (Vercel Frontend + Render Backend)
+
+Vercel hosts the React + Vite frontend (`frontend/vercel.json` handles SPA routing). Because SQLite files and long-running WebSockets need a persistent backend process, deploy the FastAPI API + PostgreSQL separately (e.g., Render using the included `render.yaml` Blueprint and `backend/Dockerfile`):
+
+1. **Backend on Render:** Connect `https://github.com/arvindhraj56-hue/turfsplit` → **New → Blueprint** (reads `render.yaml`), choose strong values for `SEED_MANAGER_PASSWORD` and `SEED_GROUNDSMAN_PASSWORD`, and deploy.
+   - `COOKIE_SECURE=true` and `COOKIE_SAMESITE=none` are pre-set for cross-site HTTP-only cookies between `*.vercel.app` and `*.onrender.com`.
+   - `ALLOWED_ORIGINS=https://turfsplit-host.vercel.app` is pre-set.
+2. **Frontend on Vercel (`turfsplit-host`):** Add environment variable `VITE_API_URL` set to your Render API URL (no trailing slash, e.g., `https://turfsplit-api.onrender.com`) and redeploy production.
+
+---
+
 ## Troubleshooting on Windows
 
 - **`npm.ps1 cannot be loaded because running scripts is disabled`:** Run `npm.cmd` instead of `npm`.

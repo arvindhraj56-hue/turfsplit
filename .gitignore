@@ -14,5 +14,6 @@ __pycache__/
 
 # Editor / OS
 .vscode/
+.vercel/
 .DS_Store
 Thumbs.db

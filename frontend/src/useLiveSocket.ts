@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { API_BASE } from './api';
 
 export type ConnectionState = 'live' | 'reconnecting' | 'offline';
 
@@ -36,8 +37,14 @@ export function useLiveSocket(date: string, onEvent: (msg: LiveMessage) => void)
         setConnState('offline');
         return;
       }
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = `${proto}//${window.location.host}/ws/live?date=${encodeURIComponent(date)}`;
+      let url: string;
+      if (API_BASE) {
+        const wsBase = API_BASE.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
+        url = `${wsBase}/ws/live?date=${encodeURIComponent(date)}`;
+      } else {
+        const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        url = `${proto}//${window.location.host}/ws/live?date=${encodeURIComponent(date)}`;
+      }
       try {
         ws = new WebSocket(url);
       } catch {
